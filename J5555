@@ -1,0 +1,114 @@
+local UIS = game:GetService("UserInputService")
+local player = game:GetService("Players").LocalPlayer
+local pgui = player:WaitForChild("PlayerGui")
+
+if pgui:FindFirstChild("J5_Bloxstrap") then pgui.J5_Bloxstrap:Destroy() end
+
+local sg = Instance.new("ScreenGui", pgui)
+sg.Name = "J5_Bloxstrap"
+sg.ResetOnSpawn = false
+
+local fonts = {
+    {Name = "Default", Font = Enum.Font.SourceSans},
+    {Name = "Modern", Font = Enum.Font.GothamMedium},
+    {Name = "Bold / Bloxstrap", Font = Enum.Font.GothamBold},
+    {Name = "Sci-Fi", Font = Enum.Font.Arcade},
+    {Name = "Cartoon", Font = Enum.Font.LuckiestGuy},
+    {Name = "Fancy", Font = Enum.Font.Garamond},
+    {Name = "Code", Font = Enum.Font.RobotoMono},
+    {Name = "Legacy", Font = Enum.Font.Legacy}
+}
+
+-- Main Window
+local main = Instance.new("Frame", sg)
+main.Size = UDim2.new(0, 300, 0, 400)
+main.Position = UDim2.new(0.5, -150, 0.5, -200)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+main.Visible = true
+Instance.new("UICorner", main)
+
+-- Title Bar
+local titleBar = Instance.new("Frame", main)
+titleBar.Size = UDim2.new(1, 0, 0, 45)
+titleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Instance.new("UICorner", titleBar)
+
+local title = Instance.new("TextLabel", titleBar)
+title.Size = UDim2.new(1, -50, 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.Text = "Fendi and J5👑"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- X Button
+local xBtn = Instance.new("TextButton", titleBar)
+xBtn.Size = UDim2.new(0, 30, 0, 30)
+xBtn.Position = UDim2.new(1, -38, 0, 7)
+xBtn.Text = "×"
+xBtn.TextColor3 = Color3.new(1, 1, 1)
+xBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+xBtn.Font = Enum.Font.GothamBold
+xBtn.TextSize = 20
+Instance.new("UICorner", xBtn)
+xBtn.MouseButton1Click:Connect(function() main.Visible = false end)
+
+-- Scrolling Container
+local scroll = Instance.new("ScrollingFrame", main)
+scroll.Size = UDim2.new(1, -20, 1, -70)
+scroll.Position = UDim2.new(0, 10, 0, 55)
+scroll.BackgroundTransparency = 1
+scroll.CanvasSize = UDim2.new(0, 0, 0, #fonts * 45)
+scroll.ScrollBarThickness = 2
+local layout = Instance.new("UIListLayout", scroll)
+layout.Padding = UDim.new(0, 5)
+
+local function applyGlobalFont(f)
+    for _, d in pairs(game:GetDescendants()) do
+        if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+            d.Font = f
+        end
+    end
+end
+
+for _, data in pairs(fonts) do
+    local b = Instance.new("TextButton", scroll)
+    b.Size = UDim2.new(1, 0, 0, 40)
+    b.Text = data.Name
+    b.Font = data.Font
+    b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() applyGlobalFont(data.Font) end)
+end
+
+-- Universal Toggle Button
+local toggle = Instance.new("TextButton", sg)
+toggle.Size = UDim2.new(0, 130, 0, 40)
+toggle.Position = UDim2.new(0, 10, 0.5, -20)
+toggle.Text = "Fendi and J5👑"
+toggle.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+toggle.TextColor3 = Color3.new(1, 1, 1)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 12
+Instance.new("UICorner", toggle)
+
+-- Draggable Toggle Logic
+local dragging, dragInput, dragStart, startPos
+toggle.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true; dragStart = input.Position; startPos = toggle.Position
+		input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		toggle.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+toggle.MouseButton1Click:Connect(function() main.Visible = not main.Visible end)
+UIS.InputBegan:Connect(function(i, g) if not g and i.KeyCode == Enum.KeyCode.RightShift then main.Visible = not main.Visible end end)
